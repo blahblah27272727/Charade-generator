@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Charades Game Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      text-align: center;
+      padding: 30px;
+      margin: 0;
+    }
+
+    h1 {
+      color: #2c3e50;
+      font-size: 2em;
+    }
+
+    select, button {
+      font-size: 1em;
+      padding: 12px 18px;
+      margin: 10px 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      min-width: 120px;
+    }
+
+    button {
+      background-color: #007BFF;
+      color: white;
+      border: none;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #34495e;
+    }
+
+    .type {
+      font-size: 1em;
+      color: #7f8c8d;
+    }
+
+    .timer {
+      font-size: 2em;
+      color: #e74c3c;
+      margin-top: 20px;
+    }
+
+    .scoreboard {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .team {
+      background-color: #ecf0f1;
+      border: 2px solid #3498db;
+      border-radius: 10px;
+      padding: 20px;
+      width: 150px;
+    }
+
+    .team h2 {
+      margin: 0 0 10px;
+    }
+
+    .score {
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+    .score-buttons button {
+      margin: 5px;
+      font-size: 1em;
+    }
+
+    @media (max-width: 600px) {
+      select, button {
+        width: 100%;
+        margin: 8px 0;
+      }
+
+      .team {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎭 Charades Title Generator</h1>
+
+  <div>
+    <label for="difficulty">Difficulty:</label>
+    <select id="difficulty">
+      <option value="any">Any</option>
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+
+    <label for="genre">Genre:</label>
+    <select id="genre">
+      <option value="any">Any</option>
+      <option value="action">Action</option>
+      <option value="comedy">Comedy</option>
+      <option value="drama">Drama</option>
+      <option value="fantasy">Fantasy</option>
+      <option value="animation">Animation</option>
+    </select>
+  </div>
+
+  <button onclick="generateTitle()">🎲 Generate Title</button>
+
+  <div class="result" id="result"></div>
+  <div class="type" id="type"></div>
+  <div class="timer" id="timer">⏱️ Timer: --</div>
+
+  <div class="scoreboard">
+    <div class="team">
+      <h2>Team A</h2>
+      <div class="score" id="scoreA">0</div>
+      <div class="score-buttons">
+        <button onclick="addScore('A')">+1</button>
+        <button onclick="subtractScore('A')">-1</button>
+      </div>
+    </div>
+    <div class="team">
+      <h2>Team B</h2>
+      <div class="score" id="scoreB">0</div>
+      <div class="score-buttons">
+        <button onclick="addScore('B')">+1</button>
+        <button onclick="subtractScore('B')">-1</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titles = [
+      { title: "Finding Nemo", type: "Movie", difficulty: "easy", genre: "animation" },
+      { title: "Friends", type: "TV Show", difficulty: "easy", genre: "comedy" },
+      { title: "Titanic", type: "Movie", difficulty: "medium", genre: "drama" },
+      { title: "The Office", type: "TV Show", difficulty: "easy", genre: "comedy" },
+      { title: "Game of Thrones", type: "TV Show", difficulty: "hard", genre: "fantasy" },
+      { title: "Inception", type: "Movie", difficulty: "hard", genre: "action" },
+      { title: "The Lion King", type: "Movie", difficulty: "easy", genre: "animation" },
+      { title: "The Matrix", type: "Movie", difficulty: "medium", genre: "action" },
+      { title: "The Crown", type: "TV Show", difficulty: "medium", genre: "drama" },
+      { title: "Barbie", type: "Movie", difficulty: "medium", genre: "comedy" },
+      { title: "Breaking Bad", type: "TV Show", difficulty: "hard", genre: "drama" },
+      { title: "The Simpsons", type: "TV Show", difficulty: "easy", genre: "animation" },
+      { title: "Jurassic Park", type: "Movie", difficulty: "medium", genre: "action" },
+      { title: "Oppenheimer", type: "Movie", difficulty: "hard", genre: "drama" },
+      { title: "Brooklyn Nine-Nine", type: "TV Show", difficulty: "easy", genre: "comedy" },
+      { title: "The Witcher", type: "TV Show", difficulty: "hard", genre: "fantasy" },
+      { title: "Frozen", type: "Movie", difficulty: "easy", genre: "animation" },
+      { title: "Stranger Things", type: "TV Show", difficulty: "medium", genre: "fantasy" }
+    ];
+
+    let timerInterval;
+    let scoreA = 0;
+    let scoreB = 0;
+
+    function generateTitle() {
+      clearInterval(timerInterval); // Stop previous timer
+
+      const difficulty = document.getElementById("difficulty").value;
+      const genre = document.getElementById("genre").value;
+
+      const filtered = titles.filter(item => {
+        const matchesDifficulty = difficulty === "any" || item.difficulty === difficulty;
+        const matchesGenre = genre === "any" || item.genre === genre;
+        return matchesDifficulty && matchesGenre;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById("result").innerText = "No matching titles found.";
+        document.getElementById("type").innerText = "";
+        document.getElementById("timer").innerText = "⏱️ Timer: --";
+        return;
+      }
+
+      const random = filtered[Math.floor(Math.random() * filtered.length)];
+      document.getElementById("result").innerText = random.title;
+      document.getElementById("type").innerText = `(${random.type} – ${random.difficulty.toUpperCase()}, ${random.genre})`;
+
+      startTimer(60); // Start 60-second timer
+    }
+
+    function startTimer(seconds) {
+      let timeLeft = seconds;
+      const timerDisplay = document.getElementById("timer");
+      timerDisplay.innerText = `⏱️ Timer: ${timeLeft}s`;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerDisplay.innerText = "⏱️ Time's up!";
+        } else {
+          timerDisplay.innerText = `⏱️ Timer: ${timeLeft}s`;
+        }
+      }, 1000);
+    }
+
+    function addScore(team) {
+      if (team === 'A') {
+        scoreA++;
+        document.getElementById("scoreA").innerText = scoreA;
+      } else {
+        scoreB++;
+        document.getElementById("scoreB").innerText = scoreB;
+      }
+    }
+
+    function subtractScore(team) {
+      if (team === 'A' && scoreA > 0) {
+        scoreA--;
+        document.getElementById("scoreA").innerText = scoreA;
+      } else if (team === 'B' && scoreB > 0) {
+        scoreB--;
+        document.getElementById("scoreB").innerText = scoreB;
+      }
+    }
+  </script>
+
+</body>
+</html>
